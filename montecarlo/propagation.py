@@ -6,12 +6,12 @@ rng = np.random.default_rng(42)
 def propagate(rng, inputs, func, n_samples):
     for key, value in inputs.items():
 
-            if value[0] == "normal":
-                X = rng.normal(loc=value[1], scale=value[2], size=n_samples)
-                X.append(X)
+        # if value[0] == "normal":
+        #     X = rng.normal(loc=value[1], scale=value[2], size=n_samples)
 
 
-        print(key, value)
+
+        print(key, value[0], value[1])
     return
 
 
