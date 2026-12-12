@@ -47,7 +47,7 @@ def propagate(
 
     for key, value in inputs.items():
         distribution, *params = value
-        
+
         if distribution == "normal":
             X = rng.normal(loc=value[1], scale=value[2], size=n_samples)
             samples.append(X)
@@ -63,6 +63,10 @@ def propagate(
         if distribution == "empirical":
             E = rng.choice(params[0], size=n_samples, replace=True)
             samples.append(E)
+
+        if distribution == "uniform":
+            U = rng.uniform(params[0], params[1], size=n_samples)
+            samples.append(U)
 
     result = func(*samples)
     
