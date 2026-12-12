@@ -7,7 +7,7 @@ def propagate(
     inputs: dict, 
     func: Callable, 
     n_samples: int, 
-    rng: np.random.Generator | None = None
+    seed: int | None = None
 ) -> NDArray[np.float64]:
     """Monte Carlo simulation based on normal, poisson, constant or empirical inputs and function describing the physical system. 
 
@@ -40,9 +40,12 @@ def propagate(
         648.99795359, 638.53720082], shape=(10000,))
 
     """
-    if rng == None:
+    if seed == None:
         rng = np.random.default_rng(42)
     
+    if seed is not None:
+        rng = np.random.default_rng(seed)
+
     samples = []
 
     for key, value in inputs.items():
