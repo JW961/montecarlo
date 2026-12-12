@@ -102,7 +102,7 @@ def plot_propagate(
 
         ax[i].hist(array, bins)
         ax[i].axvline(mc_mean, ls = '--', color = 'red',  label = f'mean {mc_mean:.3}')
-        ax[i].axvline(mc_mean+2*mc_sigma, ls = '--', color ='orange', label = '+/- 2$\sigma$');
+        ax[i].axvline(mc_mean+2*mc_sigma, ls = '--', color ='orange', label = r'+/- 2$\sigma$');
         ax[i].axvline(mc_mean-2*mc_sigma, ls = '--', color ='orange')
         ax[i].set_xlabel(xlabel)
         ax[i].legend();
