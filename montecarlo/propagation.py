@@ -66,3 +66,13 @@ def propagate(
     result = func(*samples)
     
     return result
+
+# def plot_propagation(
+#     result: np.ndarray,
+#     bins: int = 50,
+#     xlabel: str = "Result"
+# ) -> None:
+    
+#     for i in result:
+
+
