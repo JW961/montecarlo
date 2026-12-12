@@ -61,7 +61,7 @@ def propagate(
             samples.append(C)
 
         if distribution == "empirical":
-            E = rng.choice(params, size=n_samples, replace=True)
+            E = rng.choice(params[0], size=n_samples, replace=True)
             samples.append(E)
 
     result = func(*samples)
