@@ -69,14 +69,46 @@ def propagate(
     return result
 
 def plot_propagate(
-    results: list[np.ndarray], 
+    results: list[np.ndarray],
+    title: str = 'Monte Carlo simulation', 
+    xlabel: str = "Result",
     bins: int = 50,
-    xlabel: str = "Result"
 ) -> None:
+    """Plots histogram of Monte Carlos propagation, list of MC propagation results as inputs.
+        
     
-    fig, ax = plt.subplots(1,2, figsize = (8,4), sharey = True)
+    Args: 
+        results: list of results array from Monte Carlos propagation
+        title: plot title string 
+        xlabel: x-label string 
+        bins: number of bins in histogram default is 50
+
+    Examples:
+        >>> plot histogram of Monte Carlo simulation
+        >>> plot_propagate([mc_result1, mc_result2], 'mc results', 'Range [m]')
+
+    """
+    n = len(results)
+    cols = int(np.ceil(np.sqrt(n)))
+    rows = int(np.ceil(n / cols))
+
+    fig, ax = plt.subplots(rows, cols, figsize = (4*cols,3.5*rows), sharey = True, squeeze=False)
+    ax = ax.flatten()
 
     for i, array in enumerate(results):
-        ax[i].hist(array)
-    
+        
+        mc_mean = np.mean(array)
+        mc_sigma = np.std(array)
+
+        ax[i].hist(array, bins)
+        ax[i].axvline(mc_mean, ls = '--', color = 'red',  label = f'mean {mc_mean:.3}')
+        ax[i].axvline(mc_mean+2*mc_sigma, ls = '--', color ='orange', label = '+/- 2$\sigma$');
+        ax[i].axvline(mc_mean-2*mc_sigma, ls = '--', color ='orange')
+        ax[i].set_xlabel(xlabel)
+        ax[i].legend();
+        
+        
+    title = fig.suptitle(f'{title}')
+    fig.tight_layout()
+    return 
 
