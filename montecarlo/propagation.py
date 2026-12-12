@@ -1,6 +1,7 @@
 from collections.abc import Callable
 import numpy as np
 from numpy.typing import NDArray
+import matplotlib.pyplot as plt
 
 def propagate(
     inputs: dict, 
@@ -67,12 +68,15 @@ def propagate(
     
     return result
 
-# def plot_propagation(
-#     result: np.ndarray,
-#     bins: int = 50,
-#     xlabel: str = "Result"
-# ) -> None:
+def plot_propagate(
+    results: list[np.ndarray], 
+    bins: int = 50,
+    xlabel: str = "Result"
+) -> None:
     
-#     for i in result:
+    fig, ax = plt.subplots(1,2, figsize = (8,4), sharey = True)
 
+    for i, array in enumerate(results):
+        ax[i].hist(array)
+    
 
