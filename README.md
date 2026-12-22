@@ -5,11 +5,11 @@
 - This package allows the user to leverage the powerful mechanisms from the Monte Carlo method to propagate errors on any given physical system. 
 
 ## Installation
-1. Clone the repository 
+1. Clone the repository and navigate to newly added folder
 
 ```bash
-git clone <repository_url>
-cd <repository-name> 
+git clone https://github.com/JW961/montecarlo
+cd montecarlo 
 ```
 
 2. Activate environment where you want repo installed
