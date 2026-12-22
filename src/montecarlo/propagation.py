@@ -2,9 +2,58 @@ from collections.abc import Callable
 import numpy as np
 from numpy.typing import NDArray
 import matplotlib.pyplot as plt
+from typing import Any
+
+class RandomInput:
+    def sample(self, rng: np.random.Generator) -> Any:
+        ...
+
+class Normal(RandomInput):
+    def __init__(self, mean: float, std: float) -> None:
+        self.mean = mean
+        self.std = std
+
+    def sample(self, rng: np.random.Generator) -> float:
+        return rng.normal(self.mean, self.std)
+    
+class Uniform(RandomInput):
+    def __init__(self, low: float, high: float) -> None:
+        self.low = low
+        self.high = high
+
+    def sample(self, rng: np.random.Generator) -> float:
+        return rng.uniform(self.low, self.high)
+
+class Poisson(RandomInput):
+    def __init__(self, lam: float) -> None:
+        self.lam = lam
+
+    def sample(self, rng: np.random.Generator) -> int:
+        return rng.poisson(self.lam) 
+
+class Constant(RandomInput):
+    def __init__(self, constant: float) -> None: 
+        self.constant = constant
+    
+    def sample(self, rng: np.random.Generator) -> float:
+        return self.constant
+
+class Empirical(RandomInput):
+    def __init__(self, values: list[float]) -> None:
+        self.values = values
+    
+    def sample(self, rng: np.random.Generator) -> float:
+        return rng.choice(self.values)
+    
+class Model(RandomInput):
+    def __init__(self, model: Callable[[np.random.Generator], Any]) -> None:
+        self.model = model
+    
+    def sample(self, rng: np.random.Generator) -> Any:
+        return self.model(rng)
 
 def propagate(
-    inputs: dict, 
+    inputs: list[RandomInput], 
     func: Callable, 
     n_samples: int, 
     seed: int | None = None
@@ -25,55 +74,32 @@ def propagate(
         NDArray[np.float64]: NDArray[monte carlo simulation values]
 
     Examples:
-        >>> n_samples = 10_000
-        >>> 
-        >>> inputs = {
-        >>> 'm': ("normal", 80, 1),
-        >>> 'v': ("constant", 4),
-        >>> }
-        >>> 
         >>> def Ekin(m, v):
-        >>>     return 0.5*m*v**2
-        >>>
-        >>> propagate(inputs, Ekin, n_samples)
-        array([642.43773664, 631.68012715, 646.00360957, ..., 640.68199017,
-        648.99795359, 638.53720082], shape=(10000,))
-
+        ...     return 0.5 * m * v**2
+        ...
+        >>> inputs = [Normal(80, 1), Constant(4)]
+        >>> results = propagate(inputs, Ekin, n_samples=10_000, seed=42)
+        >>> print(results)
+        [642.43773664 631.68012715 646.00360957 ... 640.68199017
+         648.99795359 638.53720082]
     """
     if seed == None:
         rng = np.random.default_rng(42)
-    
-    if seed is not None:
+    else:
         rng = np.random.default_rng(seed)
 
-    samples = []
+    results = []
 
-    for key, value in inputs.items():
-        distribution, *params = value
+    for n in range(n_samples):
 
-        if distribution == "normal":
-            X = rng.normal(loc=value[1], scale=value[2], size=n_samples)
-            samples.append(X)
+        samples = []
 
-        if distribution == "poisson":
-            Y = rng.poisson(lam=params, size=n_samples)
-            samples.append(Y)
+        for variable in inputs:
+            samples.append(variable.sample(rng))
 
-        if distribution == "constant": 
-            C = params[0]
-            samples.append(C)
-
-        if distribution == "empirical":
-            E = rng.choice(params[0], size=n_samples, replace=True)
-            samples.append(E)
-
-        if distribution == "uniform":
-            U = rng.uniform(params[0], params[1], size=n_samples)
-            samples.append(U)
-
-    result = func(*samples)
+        results.append(func(*samples))
     
-    return result
+    return np.array(results, dtype=np.float64)
 
 def plot_propagate(
     results: list[np.ndarray],
